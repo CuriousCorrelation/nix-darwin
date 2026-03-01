@@ -22,13 +22,15 @@
     ];
 
     casks = [
+      "caffeine"
       "firefox"
       "google-chrome"
+      "mac-mouse-fix"
+      "obsidian"
+      "ollama-app"
       "signal"
       "slack"
-      "mac-mouse-fix"
       "stats"
-      "caffeine"
     ];
 
     # Mac App Store apps
