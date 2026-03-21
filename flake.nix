@@ -7,8 +7,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixos-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     devenv = {
-      url = "github:cachix/devenv/v1.0.7";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:cachix/devenv/v2.0.3";
     };
 
     # system management
