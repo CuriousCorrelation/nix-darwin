@@ -2,9 +2,9 @@
   home.packages = [pkgs.github-cli pkgs.git-crypt];
 
   programs.git = {
-    userName = "curiouscorrelation";
     enable = true;
-    extraConfig = {
+    settings = {
+      user.name = "curiouscorrelation";
       credential.helper =
         if pkgs.stdenvNoCC.isDarwin
         then "osxkeychain"
@@ -30,23 +30,28 @@
       "branch \"release\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
 
       receive.denyNonFastForwards = true;
-    };
 
-    aliases = {
-      wta = ''!f() { git worktree add -b "$1" "../$1" "''${2:-upstream/patch}"; }; f'';
-      wtd = ''!f() { if [ -d "../$1" ]; then git worktree remove "../$1" && git branch -D "$1" 2>/dev/null || true; else echo "Worktree ../$1 does not exist"; fi; }; f'';
-      wtl = "worktree list";
-      wts = ''!f() { echo "cd ../$1"; }; f'';
-    };
-
-    delta = {
-      enable = false;
-      options = {
-        side-by-side = true;
-        line-numbers = true;
+      alias = {
+        wta = ''!f() { git worktree add -b "$1" "../$1" "''${2:-upstream/patch}"; }; f'';
+        wtd = ''!f() { if [ -d "../$1" ]; then git worktree remove "../$1" && git branch -D "$1" 2>/dev/null || true; else echo "Worktree ../$1 does not exist"; fi; }; f'';
+        wtl = "worktree list";
+        wts = ''!f() { echo "cd ../$1"; }; f'';
       };
     };
-    difftastic.enable = true;
+
     lfs.enable = true;
+  };
+
+  programs.delta = {
+    enable = false;
+    options = {
+      side-by-side = true;
+      line-numbers = true;
+    };
+  };
+
+  programs.difftastic = {
+    enable = true;
+    git.enable = true;
   };
 }

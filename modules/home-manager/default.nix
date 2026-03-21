@@ -52,7 +52,7 @@ in {
       (aspellWithDicts (dicts: with dicts; [en en-computers en-science]))
       ffmpeg
       mpv
-      neofetch
+      fastfetch
       nix
       rsync
       shellcheck
