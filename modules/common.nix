@@ -19,7 +19,7 @@
   user = {
     description = "curiouscorrelation";
     home = "${
-      if pkgs.stdenvNoCC.isDarwin
+      if pkgs.stdenvNoCC.hostPlatform.isDarwin
       then "/Users"
       else "/home"
     }/${config.user.name}";
