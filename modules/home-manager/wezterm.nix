@@ -57,7 +57,7 @@ in {
     enable = true;
     colorSchemes = {
       adventure = adventure;
-      adventure_light = adventure;
+      adventure_light = adventure_light;
     };
     extraConfig = ''
       -- This table will hold the configuration.
@@ -75,17 +75,21 @@ in {
       config.font = wezterm.font("${fontFamily}", { weight = 800 })
       config.font_size = 12
       config.window_frame = {
-        font_size = 12
+        font_size = 12,
+        active_titlebar_bg = "#feffff",
+        inactive_titlebar_bg = "#feffff",
       }
-      function color_scheme()
-        local appearance = wezterm.gui.get_appearance()
-        if appearance:find 'Dark' then
-          return 'adventure'
-        else
-          return 'adventure_light'
-        end
-      end
-      config.color_scheme = color_scheme()
+      config.colors = {
+        tab_bar = {
+          inactive_tab_edge = "#dbded8",
+          active_tab = { bg_color = "#feffff", fg_color = "#2b2b2b" },
+          inactive_tab = { bg_color = "#e4d5c7", fg_color = "#685656" },
+          inactive_tab_hover = { bg_color = "#dbded8", fg_color = "#2b2b2b" },
+          new_tab = { bg_color = "#e4d5c7", fg_color = "#685656" },
+          new_tab_hover = { bg_color = "#dbded8", fg_color = "#2b2b2b" },
+        },
+      }
+      config.color_scheme = 'adventure_light'
 
       local act = wezterm.action
       config.disable_default_key_bindings = true
