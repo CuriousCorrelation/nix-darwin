@@ -45,7 +45,7 @@ in {
 
     # define package definitions for current user environment
     packages = with pkgs; [
-      inputs.devenv.packages.${pkgs.system}.devenv
+      inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
       direnv
       nerd-fonts.iosevka
       nerd-fonts.fira-code
