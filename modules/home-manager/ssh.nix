@@ -3,14 +3,14 @@
     enable = true;
     enableDefaultConfig = false;
     includes = ["config.d/*"];
-    matchBlocks = {
+    settings = {
       "*" = {
-        forwardAgent = true;
+        ForwardAgent = true;
       };
       "ssh.github.com" = {
-        hostname = "ssh.github.com";
-        user = "git";
-        port = 443;
+        HostName = "ssh.github.com";
+        User = "git";
+        Port = 443;
       };
     };
   };
