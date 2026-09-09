@@ -6,7 +6,7 @@
     settings = {
       user.name = "curiouscorrelation";
       credential.helper =
-        if pkgs.stdenvNoCC.isDarwin
+        if pkgs.stdenvNoCC.hostPlatform.isDarwin
         then "osxkeychain"
         else "cache --timeout=1000000000";
       commit.verbose = true;
