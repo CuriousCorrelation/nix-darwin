@@ -25,12 +25,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # nixvim for neovim
-    nixvim = {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # shell stuff
     flake-utils.url = "github:numtide/flake-utils";
     treefmt-nix.url = "github:numtide/treefmt-nix";
@@ -41,7 +35,6 @@
     darwin,
     home-manager,
     nixpkgs,
-    nixvim,
     ...
   } @ inputs: {
     darwinConfigurations."Curiouss-MacBook-Pro" = darwin.lib.darwinSystem {
@@ -50,13 +43,13 @@
         home-manager.darwinModules.home-manager
         {
           home-manager.extraSpecialArgs = {
-            inherit self inputs nixpkgs nixvim;
+            inherit self inputs nixpkgs;
           };
         }
         ./modules/darwin
         ./profiles/main.nix
       ];
-      specialArgs = {inherit self inputs nixpkgs nixvim;};
+      specialArgs = {inherit self inputs nixpkgs;};
     };
 
     homeConfigurations."Curiouss-MacBook-Pro" = home-manager.lib.homeManagerConfiguration {
@@ -76,7 +69,7 @@
         }
         ./profiles/home-manager/main.nix
       ];
-      extraSpecialArgs = {inherit self inputs nixpkgs nixvim;};
+      extraSpecialArgs = {inherit self inputs nixpkgs;};
     };
   };
 }
