@@ -1,5 +1,100 @@
-{pkgs, ...}: {
-  home.packages = [pkgs.github-cli pkgs.git-crypt];
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}: let
+  gh = "${pkgs.github-cli}/bin/gh";
+  git = "${pkgs.git}/bin/git";
+
+  # The accounts, their commands and their directories are in
+  # ~/.config/gh-allow/accounts.nix, the gh-allow flake input, so this
+  # repo names none of them.
+  accounts = import "${inputs.gh-allow}/accounts.nix";
+  personal = accounts.personal;
+  work = accounts.work;
+  workRemote = "(${work.host}|github\\.com[:/]${work.org}/)";
+
+  under = a: b: a == b || lib.hasPrefix "${a}/" b;
+  overlaps =
+    lib.concatMap
+    (p: map (w: "${p} and ${w}") (lib.filter (w: under p w || under w p) work.dirs))
+    personal.dirs;
+  personalUnderWork = lib.filter (p: under work.root p) personal.dirs;
+  malformed =
+    lib.filter
+    (d: d == "" || lib.hasPrefix "/" d || lib.hasPrefix "~" d || lib.hasSuffix "/" d)
+    (personal.dirs ++ work.dirs ++ [work.root]);
+
+  allowGuard = name: dirs: ''
+    case "$PWD/" in
+      ${lib.concatMapStrings (d: ''"$HOME/${d}/"*) ;;'' + "\n") dirs}  *)
+        echo "${name}: refused in $PWD, not on its list in ~/.config/gh-allow/accounts.nix" >&2
+        exit 1
+        ;;
+    esac
+  '';
+
+  setupGitGuard = name: ''
+    if [ "$1" = auth ] && [ "$2" = setup-git ]; then
+      echo "${name}: auth setup-git is refused, git uses SSH" >&2
+      exit 1
+    fi
+  '';
+
+  ghPersonal = pkgs.writeShellScriptBin personal.command ''
+    ${allowGuard personal.command personal.dirs}
+    case "$PWD/" in
+      "$HOME/${work.root}/"*)
+        echo "${personal.command}: refused under ~/${work.root}, use ${work.command}" >&2
+        exit 1
+        ;;
+    esac
+    if ${git} remote -v 2>/dev/null | grep -qE '${workRemote}'; then
+      echo "${personal.command}: refused in a ${work.command} repo, use ${work.command}" >&2
+      exit 1
+    fi
+    ${setupGitGuard personal.command}
+    export GH_CONFIG_DIR="$HOME/.config/${personal.command}"
+    exec ${gh} "$@"
+  '';
+
+  ghWork = pkgs.writeShellScriptBin work.command ''
+    ${allowGuard work.command work.dirs}
+    if ${git} rev-parse --git-dir >/dev/null 2>&1 \
+      && ! ${git} remote -v 2>/dev/null | grep -qE '${workRemote}'; then
+      echo "${work.command}: refused outside a ${work.org} repo, use ${personal.command}" >&2
+      exit 1
+    fi
+    ${setupGitGuard work.command}
+    export GH_CONFIG_DIR="$HOME/.config/${work.command}"
+    export GIT_SSH_COMMAND="ssh -i $HOME/${work.key} -o IdentitiesOnly=yes"
+    exec ${gh} "$@"
+  '';
+
+  workConditions = [
+    "gitdir:~/${work.root}/"
+    "hasconfig:remote.*.url:git@${work.host}:**"
+    "hasconfig:remote.*.url:git@github.com:${work.org}/**"
+    "hasconfig:remote.*.url:https://github.com/${work.org}/**"
+  ];
+in {
+  assertions = [
+    {
+      assertion = overlaps == [];
+      message = "gh account lists overlap in ~/.config/gh-allow/accounts.nix: ${lib.concatStringsSep ", " overlaps}";
+    }
+    {
+      assertion = personalUnderWork == [];
+      message = "personal entries under work.root in ~/.config/gh-allow/accounts.nix: ${lib.concatStringsSep ", " personalUnderWork}";
+    }
+    {
+      assertion = malformed == [];
+      message = "entries in ~/.config/gh-allow/accounts.nix are paths under $HOME without a leading / or ~ or a trailing /: ${lib.concatStringsSep ", " malformed}";
+    }
+  ];
+
+  home.packages = [ghPersonal ghWork pkgs.git-crypt];
 
   programs.git = {
     enable = true;
@@ -31,6 +126,12 @@
 
       receive.denyNonFastForwards = true;
 
+      "url \"git@${work.host}:${work.org}/\"".insteadOf = [
+        "git@github.com:${work.org}/"
+        "ssh://git@github.com/${work.org}/"
+        "https://github.com/${work.org}/"
+      ];
+
       alias = {
         wta = ''!f() { git worktree add -b "$1" "../$1" "''${2:-upstream/patch}"; }; f'';
         wtd = ''!f() { if [ -d "../$1" ]; then git worktree remove "../$1" && git branch -D "$1" 2>/dev/null || true; else echo "Worktree ../$1 does not exist"; fi; }; f'';
@@ -38,6 +139,23 @@
         wts = ''!f() { echo "cd ../$1"; }; f'';
       };
     };
+
+    includes =
+      builtins.concatMap (condition: [
+        {
+          inherit condition;
+          contents = {
+            user.name = work.name;
+            user.email = "identity-missing@invalid";
+            credential.helper = "";
+          };
+        }
+        {
+          inherit condition;
+          path = "~/${work.identityFile}";
+        }
+      ])
+      workConditions;
 
     lfs.enable = true;
   };

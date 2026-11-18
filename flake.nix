@@ -28,6 +28,12 @@
     # shell stuff
     flake-utils.url = "github:numtide/flake-utils";
     treefmt-nix.url = "github:numtide/treefmt-nix";
+
+    # GitHub accounts and their directories, kept outside this repo
+    gh-allow = {
+      url = "path:/Users/curiouscorrelation/.config/gh-allow";
+      flake = false;
+    };
   };
 
   outputs = {

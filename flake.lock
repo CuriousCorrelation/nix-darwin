@@ -148,6 +148,19 @@
         "type": "github"
       }
     },
+    "gh-allow": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794960718,
+        "narHash": "sha256-3ksnXdhx3bTUEmuEeLRpzSazUJbyKVTg4SEwo46jxDE=",
+        "path": "/Users/curiouscorrelation/.config/gh-allow",
+        "type": "path"
+      },
+      "original": {
+        "path": "/Users/curiouscorrelation/.config/gh-allow",
+        "type": "path"
+      }
+    },
     "git-hooks": {
       "inputs": {
         "flake-compat": [
@@ -423,6 +436,7 @@
         "darwin": "darwin",
         "devenv": "devenv",
         "flake-utils": "flake-utils",
+        "gh-allow": "gh-allow",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
