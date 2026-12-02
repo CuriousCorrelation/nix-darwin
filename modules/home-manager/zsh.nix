@@ -9,6 +9,7 @@
       k = "k -hat";
       e = "emacs";
       dev = "devenv shell";
+      rebuild = "sudo darwin-rebuild switch --impure --flake $HOME/.config/nix-darwin#default";
       ls = "ls --color --group-directories-first";
     };
 
