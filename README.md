@@ -21,7 +21,6 @@ While this configuration supports both Nix and Homebrew, I recommend using Nix a
 ### Isolation
 - Need Python 2.7 for that legacy project but Python 3.11 for the new stuff? No problem!
     - Though maybe it's time to rewrite it in Rust? 🦀
-- Want to try something new? Just `nix run nixpkgs#cowsay -- "Hello"` without installing anything.
 - No more "but it works in development" when your local Node version is different from production.
     - Though maybe it's time to rewrite it in Rust? 🦀
 - Each project gets its own little world with exactly what it needs.
@@ -38,50 +37,21 @@ This still supports Homebrew, although it's mainly a fallback, use it only for:
 
 ## Installation
 
-### 1. Install Lix
-This config needs flakes, and the Lix installer enables them.
-```bash
-curl -sSf -L https://install.lix.systems/lix | sh -s -- install
-```
-
-### 2. Install nix-darwin
-After installing `nix`, clone this repo:
 ```bash
 git clone https://github.com/CuriousCorrelation/nix-darwin ~/.config/nix-darwin
-cd ~/.config/nix-darwin
+sh ~/.config/nix-darwin/install.sh
 ```
 
-> [!WARNING]
-> The following configuration changes are **required** before building. The install might fail and system won't work correctly without updating these details.
+The script asks for your Git name and email, and optionally a personal and a
+work GitHub account. It writes them to `~/.config/git/identity` and
+`~/.config/gh-allow/accounts.nix`, outside this repo, installs Lix if Nix is
+missing, and builds.
 
-Update your personal information in these files:
-1. In `profiles/home-manager/main.nix`, replace the Git configuration:
-```nix
-programs.git.settings = {
-  user.email = "your.email@example.com";
-  user.name = "Your Name";
-};
-```
+The build reads your username, so it takes `--impure`. After the first build,
+`rebuild` is short for:
 
-2. In `profiles/main.nix`, replace the username:
-```nix
-user.name = "yourusername";  # Replace with your username
-```
-
-3. In `flake.nix`, replace the hostname:
-```nix
-darwinConfigurations."Your-MacBook-Name" = darwin.lib.darwinSystem {  # Replace with your hostname
-```
-
-> [!TIP]
-> Find your hostname by running: `scutil --get LocalHostName`
-
-4. Create `~/.config/gh-allow/accounts.nix` with a `personal` and a `work` GitHub account, in the fields `modules/home-manager/git.nix` reads, and set its path in `flake.nix`.
-
-### 3. Build the Configuration
-After updating your personal information, build and activate the configuration:
 ```bash
-sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
+sudo darwin-rebuild switch --impure --flake ~/.config/nix-darwin#default
 ```
 
 > [!NOTE]
@@ -90,10 +60,10 @@ sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
 ## Flake Structure
 This configuration uses several flake inputs:
 - `nixpkgs`: The main Nix packages repository
+- `app-nixpkgs`: The newer Nixpkgs pin for Firefox, Chrome, Slack, and WezTerm
 - `nix-darwin`: For macOS system configuration
 - `home-manager`: For user environment management
 - `stable`: Stable NixOS channel for certain packages
-- `devenv`: For development environment management
 - And various utilities like `flake-utils` and `treefmt-nix`
 
 ## Configuration Structure
@@ -122,27 +92,17 @@ This configuration uses several flake inputs:
 
 ## Usage
 
-### Trying Apps Without Installing
-```bash
-nix run nixpkgs#<app> -- <args>
-nix shell nixpkgs#<app> nixpkgs#<other-app>
-```
-`nix run` starts the app once, with everything after `--` as its arguments. `nix shell` adds the apps to `PATH` until the shell exits. The commands don't change the config, and `nix store gc` removes the download.
-
-> [!TIP]
-> Check the package name on [search.nixos.org](https://search.nixos.org/packages) first. Add an app you use daily to the config, see [Adding New Packages](#adding-new-packages).
-
 ### Adding New Packages
-Edit config file (e.g., `modules/darwin/brew.nix` for Homebrew packages or `modules/home-manager/default.nix` for Nix packages) and run the rebuild command.
 
-> [!TIP]
-> After any change, apply it with `sudo darwin-rebuild switch --flake .`.
+Firefox, Chrome and Slack are in `modules/darwin/default.nix`, Homebrew casks
+in `modules/darwin/brew.nix` and user packages in
+`modules/home-manager/default.nix`. `rebuild` applies a change.
 
 ### Updating System
 To update all packages and apply changes:
 ```bash
 nix flake update  # Updates all flake inputs
-sudo darwin-rebuild switch --flake .
+sudo darwin-rebuild switch --impure --flake .#default
 ```
 
 > [!TIP]
@@ -152,10 +112,10 @@ sudo darwin-rebuild switch --flake .
 If you encounter issues:
 1. Check system logs: `tail -f /var/log/system.log`
 2. Check nix logs: `tail -f /nix/var/log/nix/daemon.log`
-3. Verbose output: `sudo darwin-rebuild switch --flake . --show-trace -v`
+3. Verbose output: `sudo darwin-rebuild switch --impure --flake .#default --show-trace -v`
 
 > [!TIP]
-> If you get permission errors, make sure you've properly set up your username in the configuration files.
+> If the build says the username is unknown, add `--impure`.
 
 ## Uninstalling
 
