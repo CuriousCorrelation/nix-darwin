@@ -41,4 +41,9 @@
       upgrade = true;
     };
   };
+
+  launchd.user.agents.caffeine.serviceConfig = {
+    ProgramArguments = ["/usr/bin/open" "-a" "Caffeine"];
+    RunAtLoad = true;
+  };
 }
