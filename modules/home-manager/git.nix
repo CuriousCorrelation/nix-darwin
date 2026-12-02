@@ -126,7 +126,6 @@ in {
     programs.git = {
       enable = true;
       settings = {
-        user.name = "curiouscorrelation";
         credential.helper =
           if pkgs.stdenvNoCC.hostPlatform.isDarwin
           then "osxkeychain"
@@ -167,7 +166,7 @@ in {
         ];
       };
 
-      includes = lib.optionals (accounts != null) (
+      includes = [{path = "~/.config/git/identity";}] ++ lib.optionals (accounts != null) (
         builtins.concatMap (condition: [
           {
             inherit condition;
