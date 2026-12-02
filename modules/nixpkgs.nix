@@ -6,7 +6,7 @@
   nixpkgs = {config = import ./config.nix;};
 
   nix = {
-    package = pkgs.nix;
+    package = pkgs.lixPackageSets.stable.lix;
     extraOptions = ''
       keep-outputs = true
       keep-derivations = true
