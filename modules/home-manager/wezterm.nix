@@ -1,5 +1,13 @@
-{...}: let
-  adventure = {
+{inputs, pkgs, ...}: let
+  tabBar = {background, foreground, inactiveBackground, inactiveForeground, hoverBackground}: {
+    inactive_tab_edge = hoverBackground;
+    active_tab = {bg_color = background; fg_color = foreground;};
+    inactive_tab = {bg_color = inactiveBackground; fg_color = inactiveForeground;};
+    inactive_tab_hover = {bg_color = hoverBackground; fg_color = foreground;};
+    new_tab = {bg_color = inactiveBackground; fg_color = inactiveForeground;};
+    new_tab_hover = {bg_color = hoverBackground; fg_color = foreground;};
+  };
+  adventure = rec {
     ansi = [
       "#040404"
       "#d84a33"
@@ -23,9 +31,18 @@
     background = "#2b2b2b";
     foreground = "#feffff";
     selection_bg = "#417ab3";
-    selection_fg = "#feffff";
+    selection_fg = foreground;
+    cursor_bg = foreground;
+    cursor_fg = background;
+    cursor_border = foreground;
+    tab_bar = tabBar {
+      inherit background foreground;
+      inactiveBackground = builtins.elemAt ansi 0;
+      inactiveForeground = builtins.elemAt ansi 7;
+      hoverBackground = builtins.elemAt brights 0;
+    };
   };
-  adventure_light = {
+  adventure_light = rec {
     ansi = [
       "#685656"
       "#d84a33"
@@ -49,11 +66,21 @@
     background = "#feffff";
     foreground = "#2b2b2b";
     selection_bg = "#417ab3";
-    selection_fg = "#feffff";
+    selection_fg = background;
+    cursor_bg = foreground;
+    cursor_fg = background;
+    cursor_border = foreground;
+    tab_bar = tabBar {
+      inherit background foreground;
+      inactiveBackground = "#e4d5c7";
+      inactiveForeground = builtins.elemAt ansi 0;
+      hoverBackground = "#dbded8";
+    };
   };
   fontFamily = "Iosevka Nerd Font Mono";
 in {
   programs.wezterm = {
+    package = inputs.app-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.wezterm;
     enable = true;
     colorSchemes = {
       adventure = adventure;
@@ -74,22 +101,16 @@ in {
 
       config.font = wezterm.font("${fontFamily}", { weight = 800 })
       config.font_size = 12
+      config.set_environment_variables = { COLORTERM = "truecolor" }
+      local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Light"
+      local dark = appearance:find("Dark", 1, true)
+      local background = dark and "${adventure.background}" or "${adventure_light.background}"
+      config.color_scheme = dark and "adventure" or "adventure_light"
       config.window_frame = {
         font_size = 12,
-        active_titlebar_bg = "#feffff",
-        inactive_titlebar_bg = "#feffff",
+        active_titlebar_bg = background,
+        inactive_titlebar_bg = background,
       }
-      config.colors = {
-        tab_bar = {
-          inactive_tab_edge = "#dbded8",
-          active_tab = { bg_color = "#feffff", fg_color = "#2b2b2b" },
-          inactive_tab = { bg_color = "#e4d5c7", fg_color = "#685656" },
-          inactive_tab_hover = { bg_color = "#dbded8", fg_color = "#2b2b2b" },
-          new_tab = { bg_color = "#e4d5c7", fg_color = "#685656" },
-          new_tab_hover = { bg_color = "#dbded8", fg_color = "#2b2b2b" },
-        },
-      }
-      config.color_scheme = 'adventure_light'
 
       local act = wezterm.action
       config.disable_default_key_bindings = true
