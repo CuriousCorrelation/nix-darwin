@@ -31,5 +31,5 @@
   security.pam.services.sudo_local.touchIdAuth = true;
 
   # System state version
-  system.stateVersion = 5;
+  system.stateVersion = 6;
 }
