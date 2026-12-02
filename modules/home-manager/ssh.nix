@@ -1,5 +1,5 @@
-{inputs, ...}: let
-  accounts = import "${inputs.gh-allow}/accounts.nix";
+{config, lib, ...}: let
+  accounts = config.githubAccounts;
   github = key: {
     User = "git";
     IdentityFile = "~/${key}";
@@ -9,7 +9,7 @@
     UseKeychain = true;
   };
 in {
-  programs.ssh = {
+  programs.ssh = lib.mkIf (accounts != null) {
     enable = true;
     enableDefaultConfig = false;
     includes = ["config.d/*"];

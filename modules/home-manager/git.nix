@@ -1,16 +1,13 @@
 {
   pkgs,
   lib,
-  inputs,
+  config,
   ...
 }: let
   gh = "${pkgs.github-cli}/bin/gh";
   git = "${pkgs.git}/bin/git";
 
-  # The accounts, their commands and their directories are in
-  # ~/.config/gh-allow/accounts.nix, the gh-allow flake input, so this
-  # repo names none of them.
-  accounts = import "${inputs.gh-allow}/accounts.nix";
+  accounts = config.githubAccounts;
   personal = accounts.personal;
   work = accounts.work;
   workRemote = "(${work.host}|github\\.com[:/]${work.org}/)";
@@ -29,7 +26,7 @@
   allowGuard = name: dirs: ''
     case "$PWD/" in
       ${lib.concatMapStrings (d: ''"$HOME/${d}/"*) ;;'' + "\n") dirs}  *)
-        echo "${name}: refused in $PWD, not on its list in ~/.config/gh-allow/accounts.nix" >&2
+        echo "${name}: refused in $PWD, not on its configured directory list" >&2
         exit 1
         ;;
     esac
@@ -79,97 +76,129 @@
     "hasconfig:remote.*.url:https://github.com/${work.org}/**"
   ];
 in {
-  assertions = [
-    {
-      assertion = overlaps == [];
-      message = "gh account lists overlap in ~/.config/gh-allow/accounts.nix: ${lib.concatStringsSep ", " overlaps}";
-    }
-    {
-      assertion = personalUnderWork == [];
-      message = "personal entries under work.root in ~/.config/gh-allow/accounts.nix: ${lib.concatStringsSep ", " personalUnderWork}";
-    }
-    {
-      assertion = malformed == [];
-      message = "entries in ~/.config/gh-allow/accounts.nix are paths under $HOME without a leading / or ~ or a trailing /: ${lib.concatStringsSep ", " malformed}";
-    }
-  ];
+  options.githubAccounts = lib.mkOption {
+    type = lib.types.nullOr (lib.types.submodule {
+      options = let
+        string = lib.mkOption {type = lib.types.str;};
+        dirs = lib.mkOption {type = lib.types.listOf lib.types.str;};
+        account = {
+          command = string;
+          key = string;
+          inherit dirs;
+        };
+      in {
+        personal = lib.mkOption {type = lib.types.submodule {options = account;};};
+        work = lib.mkOption {
+          type = lib.types.submodule {
+            options = account // {
+              host = string;
+              org = string;
+              root = string;
+              name = string;
+              identityFile = string;
+            };
+          };
+        };
+      };
+    });
+    default = null;
+    description = "Personal and work GitHub accounts for Git, gh and SSH.";
+  };
 
-  home.packages = [ghPersonal ghWork pkgs.git-crypt];
+  config = {
+    assertions = lib.optionals (accounts != null) [
+      {
+        assertion = overlaps == [];
+        message = "gh account lists overlap in githubAccounts: ${lib.concatStringsSep ", " overlaps}";
+      }
+      {
+        assertion = personalUnderWork == [];
+        message = "personal entries under work.root in githubAccounts: ${lib.concatStringsSep ", " personalUnderWork}";
+      }
+      {
+        assertion = malformed == [];
+        message = "entries in githubAccounts are paths under $HOME without a leading / or ~ or a trailing /: ${lib.concatStringsSep ", " malformed}";
+      }
+    ];
 
-  programs.git = {
-    enable = true;
-    settings = {
-      user.name = "curiouscorrelation";
-      credential.helper =
-        if pkgs.stdenvNoCC.hostPlatform.isDarwin
-        then "osxkeychain"
-        else "cache --timeout=1000000000";
-      commit.verbose = true;
-      fetch.prune = true;
-      http.sslVerify = true;
-      init.defaultBranch = "main";
-      pull.rebase = true;
-      push.followTags = true;
-      push.autoSetupRemote = true;
-      push.default = "current";
-      push.useForceIfIncludes = true;
+    home.packages = [pkgs.git-crypt] ++ (if accounts == null then [pkgs.github-cli] else [ghPersonal ghWork]);
 
-      "branch \"main\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"master\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"develop\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"dev\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"next\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"staging\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"production\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"patch\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
-      "branch \"release\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+    programs.git = {
+      enable = true;
+      settings = {
+        user.name = "curiouscorrelation";
+        credential.helper =
+          if pkgs.stdenvNoCC.hostPlatform.isDarwin
+          then "osxkeychain"
+          else "cache --timeout=1000000000";
+        commit.verbose = true;
+        fetch.prune = true;
+        http.sslVerify = true;
+        init.defaultBranch = "main";
+        pull.rebase = true;
+        push.followTags = true;
+        push.autoSetupRemote = true;
+        push.default = "current";
+        push.useForceIfIncludes = true;
 
-      receive.denyNonFastForwards = true;
+        "branch \"main\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"master\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"develop\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"dev\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"next\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"staging\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"production\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"patch\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
+        "branch \"release\"".pushRemote = "PROTECTED_BRANCH_NO_PUSH";
 
-      "url \"git@${work.host}:${work.org}/\"".insteadOf = [
-        "git@github.com:${work.org}/"
-        "ssh://git@github.com/${work.org}/"
-        "https://github.com/${work.org}/"
-      ];
+        receive.denyNonFastForwards = true;
 
-      alias = {
-        wta = ''!f() { git worktree add -b "$1" "../$1" "''${2:-upstream/patch}"; }; f'';
-        wtd = ''!f() { if [ -d "../$1" ]; then git worktree remove "../$1" && git branch -D "$1" 2>/dev/null || true; else echo "Worktree ../$1 does not exist"; fi; }; f'';
-        wtl = "worktree list";
-        wts = ''!f() { echo "cd ../$1"; }; f'';
+        alias = {
+          wta = ''!f() { git worktree add -b "$1" "../$1" "''${2:-upstream/patch}"; }; f'';
+          wtd = ''!f() { if [ -d "../$1" ]; then git worktree remove "../$1" && git branch -D "$1" 2>/dev/null || true; else echo "Worktree ../$1 does not exist"; fi; }; f'';
+          wtl = "worktree list";
+          wts = ''!f() { echo "cd ../$1"; }; f'';
+        };
+      } // lib.optionalAttrs (accounts != null) {
+        "url \"git@${work.host}:${work.org}/\"".insteadOf = [
+          "git@github.com:${work.org}/"
+          "ssh://git@github.com/${work.org}/"
+          "https://github.com/${work.org}/"
+        ];
+      };
+
+      includes = lib.optionals (accounts != null) (
+        builtins.concatMap (condition: [
+          {
+            inherit condition;
+            contents = {
+              user.name = work.name;
+              user.email = "identity-missing@invalid";
+              credential.helper = "";
+            };
+          }
+          {
+            inherit condition;
+            path = "~/${work.identityFile}";
+          }
+        ])
+        workConditions
+      );
+
+      lfs.enable = true;
+    };
+
+    programs.delta = {
+      enable = false;
+      options = {
+        side-by-side = true;
+        line-numbers = true;
       };
     };
 
-    includes =
-      builtins.concatMap (condition: [
-        {
-          inherit condition;
-          contents = {
-            user.name = work.name;
-            user.email = "identity-missing@invalid";
-            credential.helper = "";
-          };
-        }
-        {
-          inherit condition;
-          path = "~/${work.identityFile}";
-        }
-      ])
-      workConditions;
-
-    lfs.enable = true;
-  };
-
-  programs.delta = {
-    enable = false;
-    options = {
-      side-by-side = true;
-      line-numbers = true;
+    programs.difftastic = {
+      enable = true;
+      git.enable = true;
     };
-  };
-
-  programs.difftastic = {
-    enable = true;
-    git.enable = true;
   };
 }
