@@ -9,6 +9,10 @@
     nixos-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # system management
+    doom-emacs = {
+      url = "github:marienz/nix-doom-emacs-unstraightened";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-hardware.url = "github:nixos/nixos-hardware";
     darwin = {
       url = "github:nix-darwin/nix-darwin/master";

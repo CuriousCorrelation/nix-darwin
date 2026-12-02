@@ -43,9 +43,6 @@
   # environment setup
   environment = {
     systemPackages = with pkgs; [
-      # editors
-      (emacs-nox.override { withNativeCompilation = false; })
-
       # standard toolset
       coreutils-full
       findutils
