@@ -17,7 +17,6 @@
   };
 
   user = {
-    description = "curiouscorrelation";
     home = "${
       if pkgs.stdenvNoCC.hostPlatform.isDarwin
       then "/Users"

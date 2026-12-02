@@ -3,7 +3,7 @@
   config,
   ...
 }: {
-  system.primaryUser = "curiouscorrelation";
+  system.primaryUser = config.user.name;
 
   # Environment setup
   environment = {

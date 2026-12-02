@@ -39,23 +39,40 @@
     home-manager,
     nixpkgs,
     ...
-  } @ inputs: {
-    darwinConfigurations."Curiouss-MacBook-Pro" = darwin.lib.darwinSystem {
+  } @ inputs: let
+    # getEnv needs --impure.
+    username = let
+      sudoUser = builtins.getEnv "SUDO_USER";
+      user =
+        if sudoUser != ""
+        then sudoUser
+        else builtins.getEnv "USER";
+    in
+      if user == "" || user == "root"
+      then throw "username unknown, build with --impure"
+      else user;
+    machine = {
+      inherit username;
+      homeDirectory = "/Users/${username}";
+    };
+  in {
+    darwinConfigurations.default = darwin.lib.darwinSystem {
       system = "aarch64-darwin";
       modules = [
         home-manager.darwinModules.home-manager
         {
           home-manager.extraSpecialArgs = {
-            inherit self inputs nixpkgs;
+            inherit self inputs nixpkgs machine;
           };
         }
         ./modules/darwin
         ./profiles/main.nix
+        {user.name = username;}
       ];
-      specialArgs = {inherit self inputs nixpkgs;};
+      specialArgs = {inherit self inputs nixpkgs machine;};
     };
 
-    homeConfigurations."Curiouss-MacBook-Pro" = home-manager.lib.homeManagerConfiguration {
+    homeConfigurations.default = home-manager.lib.homeManagerConfiguration {
       pkgs = import nixpkgs {
         system = "aarch64-darwin";
       };
@@ -63,8 +80,7 @@
         ./modules/home-manager
         {
           home = {
-            username = "curiouscorrelation";
-            homeDirectory = "/Users/curiouscorrelation";
+            inherit (machine) username homeDirectory;
             sessionVariables = {
               NIX_PATH = "nixpkgs=${nixpkgs}";
             };
@@ -72,7 +88,7 @@
         }
         ./profiles/home-manager/main.nix
       ];
-      extraSpecialArgs = {inherit self inputs nixpkgs;};
+      extraSpecialArgs = {inherit self inputs nixpkgs machine;};
     };
   };
 }
