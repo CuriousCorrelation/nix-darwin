@@ -19,8 +19,6 @@ in {
 
     taps = [
       "beeftornado/rmtree"
-      "homebrew/bundle"
-      "homebrew/services"
     ];
 
     casks = [
@@ -38,7 +36,7 @@ in {
 
     onActivation = {
       autoUpdate = true;
-      cleanup = "zap";
+      cleanup = "none";
       upgrade = true;
     };
   };
