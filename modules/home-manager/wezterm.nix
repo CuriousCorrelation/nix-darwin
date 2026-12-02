@@ -87,16 +87,13 @@ in {
       adventure_light = adventure_light;
     };
     extraConfig = ''
-      -- This table will hold the configuration.
       local config = {}
 
-      -- In newer versions of wezterm, use the config_builder which will
-      -- help provide clearer error messages
       if wezterm.config_builder then
         config = wezterm.config_builder()
       end
 
-      -- workaround rendering bug
+      -- WebGpu avoids a rendering bug.
       config.front_end = "WebGpu"
 
       config.font = wezterm.font("${fontFamily}", { weight = 800 })

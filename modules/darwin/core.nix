@@ -5,14 +5,12 @@
 }: {
   system.primaryUser = config.user.name;
 
-  # Environment setup
   environment = {
     etc = {
       darwin.source = "${inputs.darwin}";
     };
   };
 
-  # Nix configuration
   nix = {
     nixPath = [
       "darwin=/etc/${config.environment.etc.darwin.target}"
@@ -22,14 +20,11 @@
     '';
   };
 
-  # GUI configurations
   imports = [
     ./aqua.nix
   ];
 
-  # Security settings
   security.pam.services.sudo_local.touchIdAuth = true;
 
-  # System state version
   system.stateVersion = 6;
 }

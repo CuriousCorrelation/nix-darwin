@@ -2,30 +2,25 @@
   user = lib.escapeShellArg config.system.primaryUser;
   global = config.system.defaults.NSGlobalDomain;
 in {
-  # firewall
   networking.applicationFirewall = {
     enable = true;
     enableStealthMode = true;
   };
 
   system.defaults = {
-    # Mouse settings
     ".GlobalPreferences" = {
-      "com.apple.mouse.scaling" = 0.5;   # Lower speed (range: 0.0 to 3.0)
+      "com.apple.mouse.scaling" = 0.5; # 0.0 to 3.0
     };
 
-    # Add newer mouse settings not yet supported by nix-darwin
+    # nix-darwin doesn't have an option for this yet.
     CustomUserPreferences = {
       ".GlobalPreferences" = {
-        "com.apple.mouse.linear" = 1;    # Disable acceleration (Sonoma+)
+        "com.apple.mouse.linear" = 1; # no acceleration, Sonoma and later
       };
     };
 
-    # login window settings
     loginwindow = {
-      # disable guest account
       GuestEnabled = false;
-      # show name instead of username
       SHOWFULLNAME = false;
     };
 
@@ -44,36 +39,28 @@ in {
       _HIHideMenuBar = false;
     };
 
-    # file viewer settings
     finder = {
       AppleShowAllExtensions = true;
       FXEnableExtensionChangeWarning = true;
       _FXShowPosixPathInTitle = true;
     };
 
-    # trackpad settings
     trackpad = {
-      # silent clicking = 0, default = 1
+      # 0 silent, 1 default
       ActuationStrength = 0;
-      # enable tap-to-click
       Clicking = true;
-      # enable tap-to-drag
       Dragging = true;
-      # firmness level, 0 = lightest, 2 = heaviest
+      # 0 lightest, 2 heaviest
       FirstClickThreshold = 1;
-      # firmness level for force touch
+      # force click, 0 lightest, 2 heaviest
       SecondClickThreshold = 1;
       TrackpadRightClick = true;
       TrackpadCornerSecondaryClick = 0;
     };
 
-    # dock settings
     dock = {
-      # auto show and hide dock
       autohide = true;
-      # remove delay for showing dock
       autohide-delay = 0.0;
-      # how fast is the dock showing animation
       autohide-time-modifier = 1.0;
       tilesize = 50;
       static-only = false;

@@ -25,7 +25,6 @@
     shell = pkgs.zsh;
   };
 
-  # bootstrap home manager using system config
   hm = {
     imports = [
       ./home-manager
@@ -33,17 +32,14 @@
     ];
   };
 
-  # let nix manage home-manager profiles and use global nixpkgs
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "backup";
   };
 
-  # environment setup
   environment = {
     systemPackages = with pkgs; [
-      # standard toolset
       coreutils-full
       findutils
       diffutils
@@ -52,7 +48,6 @@
       git
       jq
 
-      # helpful shell stuff
       bat
       fzf
       ripgrep
@@ -62,7 +57,6 @@
       nixpkgs.source = "${inputs.nixpkgs}";
       stable.source = "${inputs.stable}";
     };
-    # list of acceptable shells in /etc/shells
     shells = with pkgs; [bash zsh];
   };
 }

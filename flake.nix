@@ -2,13 +2,11 @@
   description = "Nix Darwin Configuration";
 
   inputs = {
-    # package repos
     stable.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     app-nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixos-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # system management
     doom-emacs = {
       url = "github:marienz/nix-doom-emacs-unstraightened";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -27,7 +25,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # shell stuff
     flake-utils.url = "github:numtide/flake-utils";
     treefmt-nix.url = "github:numtide/treefmt-nix";
   };

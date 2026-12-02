@@ -13,10 +13,6 @@ in {
       brewfile = true;
     };
 
-    # brews = [
-    #   "jnv"
-    # ];
-
     taps = [
       "beeftornado/rmtree"
     ];
@@ -30,9 +26,7 @@ in {
       "stats"
     ];
 
-    masApps = {
-      # "appName" = app-id;
-    };
+    masApps = {};
 
     onActivation = {
       autoUpdate = true;
