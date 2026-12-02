@@ -2,7 +2,7 @@
 
 ![Firefox-Neofetch-Alacritty](screenshots/firefox-neofetch-alacritty.png)
 
-My declarative way to manage  macOS system configuration, including packages, system settings, and development environment using [nix-darwin](https://github.com/LnL7/nix-darwin) and [Determinate Nix Installer](https://github.com/DeterminateSystems/nix-installer).
+My declarative way to manage  macOS system configuration, including packages, system settings, and development environment using [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Lix](https://lix.systems).
 
 ## Why?
 
@@ -38,20 +38,11 @@ This still supports Homebrew, although it's mainly a fallback, use it only for:
 
 ## Installation
 
-### 1. Install Nix
-First, install Nix using the [Determinate Nix Installer](https://github.com/DeterminateSystems/nix-installer):
+### 1. Install Lix
+This config needs flakes, and the Lix installer enables them.
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+curl -sSf -L https://install.lix.systems/lix | sh -s -- install
 ```
-This will install `nix` with:
-- Flakes enabled by default
-- Multi-user installation
-- macOS upgrade survival
-- Automatic store optimization
-- Other sensible defaults
-
-> [!NOTE]
-> This configuration uses the flakes feature of Nix, which is automatically enabled by the Determinate Nix Installer.
 
 ### 2. Install nix-darwin
 After installing `nix`, clone this repo:
@@ -64,11 +55,11 @@ cd ~/.config/nix-darwin
 > The following configuration changes are **required** before building. The install might fail and system won't work correctly without updating these details.
 
 Update your personal information in these files:
-1. In `modules/home-manager/main.nix`, replace the Git configuration:
+1. In `profiles/home-manager/main.nix`, replace the Git configuration:
 ```nix
-programs.git = {
-  userEmail = "your.email@example.com";  # Replace with your email
-  userName = "Your Name";                # Replace with your name
+programs.git.settings = {
+  user.email = "your.email@example.com";
+  user.name = "Your Name";
 };
 ```
 
@@ -85,10 +76,12 @@ darwinConfigurations."Your-MacBook-Name" = darwin.lib.darwinSystem {  # Replace 
 > [!TIP]
 > Find your hostname by running: `scutil --get LocalHostName`
 
+4. Create `~/.config/gh-allow/accounts.nix` with a `personal` and a `work` GitHub account, in the fields `modules/home-manager/git.nix` reads, and set its path in `flake.nix`.
+
 ### 3. Build the Configuration
 After updating your personal information, build and activate the configuration:
 ```bash
-nix run nix-darwin -- switch --flake .
+sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
 ```
 
 > [!NOTE]
@@ -129,17 +122,27 @@ This configuration uses several flake inputs:
 
 ## Usage
 
+### Trying Apps Without Installing
+```bash
+nix run nixpkgs#<app> -- <args>
+nix shell nixpkgs#<app> nixpkgs#<other-app>
+```
+`nix run` starts the app once, with everything after `--` as its arguments. `nix shell` adds the apps to `PATH` until the shell exits. The commands don't change the config, and `nix store gc` removes the download.
+
+> [!TIP]
+> Check the package name on [search.nixos.org](https://search.nixos.org/packages) first. Add an app you use daily to the config, see [Adding New Packages](#adding-new-packages).
+
 ### Adding New Packages
 Edit config file (e.g., `modules/darwin/brew.nix` for Homebrew packages or `modules/home-manager/default.nix` for Nix packages) and run the rebuild command.
 
 > [!TIP]
-> After making any changes, remember to run `darwin-rebuild switch --flake .` to apply them.
+> After any change, apply it with `sudo darwin-rebuild switch --flake .`.
 
 ### Updating System
 To update all packages and apply changes:
 ```bash
 nix flake update  # Updates all flake inputs
-darwin-rebuild switch --flake .
+sudo darwin-rebuild switch --flake .
 ```
 
 > [!TIP]
@@ -149,7 +152,7 @@ darwin-rebuild switch --flake .
 If you encounter issues:
 1. Check system logs: `tail -f /var/log/system.log`
 2. Check nix logs: `tail -f /nix/var/log/nix/daemon.log`
-3. Run with verbose output: `darwin-rebuild switch --flake . --show-trace -v`
+3. Verbose output: `sudo darwin-rebuild switch --flake . --show-trace -v`
 
 > [!TIP]
 > If you get permission errors, make sure you've properly set up your username in the configuration files.
@@ -161,12 +164,12 @@ If you encounter issues:
 
 1. First uninstall nix-darwin:
 ```bash
-nix run nix-darwin -- uninstall
+sudo nix run nix-darwin/master#darwin-uninstaller
 ```
 
-2. Then uninstall Nix:
+2. Then uninstall Lix:
 ```bash
-/nix/nix-installer uninstall
+/nix/lix-installer uninstall
 ```
 
 ## Inspiration
