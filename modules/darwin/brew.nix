@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{config, lib, pkgs, ...}: let
+  brew = lib.escapeShellArg "${config.homebrew.prefix}/bin/brew";
+  brewUser = lib.escapeShellArg config.homebrew.user;
+  oldCaffeineReceipt = lib.escapeShellArg "${config.homebrew.prefix}/Caskroom/caffeine/.metadata";
+in {
   environment.systemPackages = with pkgs; [
     exiftool
   ];
@@ -20,7 +24,7 @@
     ];
 
     casks = [
-      "caffeine"
+      "domzilla-caffeine"
       "mac-mouse-fix"
       "obsidian"
       "ollama-app"
@@ -37,6 +41,19 @@
       cleanup = "zap";
       upgrade = true;
     };
+  };
+
+  # Both casks install Caffeine.app, so fetch the new one before removing the old.
+  system.activationScripts.homebrew.text = lib.mkBefore ''
+    if [ -d ${oldCaffeineReceipt} ]; then
+      /usr/bin/sudo --user=${brewUser} --set-home -- /usr/bin/env HOMEBREW_NO_AUTO_UPDATE=1 ${brew} fetch --cask domzilla-caffeine
+      /usr/bin/sudo --user=${brewUser} --set-home -- /usr/bin/env HOMEBREW_NO_AUTO_UPDATE=1 ${brew} uninstall --cask caffeine
+    fi
+  '';
+
+  system.defaults.CustomUserPreferences."net.domzilla.caffeine" = {
+    CAActivateAtLaunch = true;
+    CAKeepAppsActive = true;
   };
 
   launchd.user.agents.caffeine.serviceConfig = {
