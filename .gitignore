@@ -10,3 +10,11 @@ devenv.local.nix
 
 # nix build
 result
+
+# home-manager output when checked out at ~/.config
+/alacritty/
+/bat/
+/fontconfig/
+/git/
+/history
+/wezterm/
