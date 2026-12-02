@@ -1,4 +1,7 @@
-{...}: {
+{config, lib, ...}: let
+  user = lib.escapeShellArg config.system.primaryUser;
+  global = config.system.defaults.NSGlobalDomain;
+in {
   # firewall
   networking.applicationFirewall = {
     enable = true;
@@ -36,6 +39,8 @@
       NSAutomaticCapitalizationEnabled = true;
       NSAutomaticSpellingCorrectionEnabled = true;
       "com.apple.swipescrolldirection" = false;
+      "com.apple.mouse.tapBehavior" = 1;
+      "com.apple.trackpad.enableSecondaryClick" = true;
       _HIHideMenuBar = false;
     };
 
@@ -58,8 +63,8 @@
       FirstClickThreshold = 1;
       # firmness level for force touch
       SecondClickThreshold = 1;
-      # allow positional right click
       TrackpadRightClick = true;
+      TrackpadCornerSecondaryClick = 0;
     };
 
     # dock settings
@@ -79,6 +84,23 @@
       mru-spaces = false;
     };
   };
+
+  system.activationScripts.userDefaults.text = lib.mkAfter ''
+    trackpad_user=${user}
+    trackpad_uid="$(id -u -- "$trackpad_user")"
+    if /bin/launchctl print "gui/$trackpad_uid" >/dev/null 2>&1; then
+      # macOS also reads these trackpad preferences from the current host.
+      /bin/launchctl asuser "$trackpad_uid" /usr/bin/sudo -H -u "$trackpad_user" -- \
+        /usr/bin/defaults -currentHost write -g com.apple.mouse.tapBehavior -int ${toString global."com.apple.mouse.tapBehavior"}
+      /bin/launchctl asuser "$trackpad_uid" /usr/bin/sudo -H -u "$trackpad_user" -- \
+        /usr/bin/defaults -currentHost write -g com.apple.trackpad.enableSecondaryClick -bool ${lib.boolToString global."com.apple.trackpad.enableSecondaryClick"}
+
+      if ! /bin/launchctl asuser "$trackpad_uid" /usr/bin/sudo -H -u "$trackpad_user" -- \
+        /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u; then
+        echo "Could not refresh input settings in the current session. They will be read at the next login." >&2
+      fi
+    fi
+  '';
 
   system.keyboard = {
     enableKeyMapping = true;
