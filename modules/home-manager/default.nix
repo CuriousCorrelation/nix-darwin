@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   pkgs,
   ...
 }: let
@@ -44,7 +43,7 @@ in {
 
     # define package definitions for current user environment
     packages = with pkgs; [
-      inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
+      devenv
       direnv
       nerd-fonts.iosevka
       nerd-fonts.fira-code
