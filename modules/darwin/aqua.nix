@@ -1,8 +1,11 @@
 {
   config,
+  lib,
   pkgs,
   ...
-}: {
+}: let
+  wezterm = config.home-manager.users.${config.system.primaryUser}.programs.wezterm.package;
+in {
   services.yabai = {
     enable = true;
     package = pkgs.yabai;
@@ -67,10 +70,17 @@
     '';
   };
 
+  # A changed config path makes nix-darwin reload the launch agent.
+  launchd.user.agents.skhd.serviceConfig.ProgramArguments = lib.mkForce [
+    "${config.services.skhd.package}/bin/skhd"
+    "-c"
+    (toString config.environment.etc.skhdrc.source)
+  ];
+
   services.skhd = {
     enable = true;
     skhdConfig = ''
-      lcmd - return    : open -n -a "Wezterm"
+      cmd - return     : /usr/bin/open -n "${wezterm}/Applications/WezTerm.app"
       lalt - t         : yabai -m window --toggle float && yabai -m window --grid 4:4:1:1:2:2
       lcmd - q         : yabai -m window --close
       lcmd + shift - f : yabai -m window --toggle zoom-fullscreen
