@@ -21,13 +21,10 @@
 
     casks = [
       "caffeine"
-      "firefox"
-      "google-chrome"
       "mac-mouse-fix"
       "obsidian"
       "ollama-app"
       "signal"
-      "slack"
       "stats"
     ];
 
