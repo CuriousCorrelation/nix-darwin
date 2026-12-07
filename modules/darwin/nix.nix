@@ -3,7 +3,11 @@
   pkgs,
   ...
 }: {
-  nixpkgs = {config = import ./config.nix;};
+  nixpkgs.config = {
+    allowUnsupportedSystem = true;
+    allowUnfree = true;
+    allowBroken = false;
+  };
 
   nix = {
     package = pkgs.lixPackageSets.stable.lix;

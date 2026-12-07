@@ -11,6 +11,7 @@
   personal = accounts.personal;
   work = accounts.work;
   workRemote = "(${work.host}|github\\.com[:/]${work.org}/)";
+  accountsFile = "${config.home.homeDirectory}/.config/gh-allow/accounts.nix";
 
   under = a: b: a == b || lib.hasPrefix "${a}/" b;
   overlaps =
@@ -106,6 +107,11 @@ in {
   };
 
   config = {
+    githubAccounts =
+      if builtins.pathExists accountsFile
+      then import accountsFile
+      else null;
+
     assertions = lib.optionals (accounts != null) [
       {
         assertion = overlaps == [];

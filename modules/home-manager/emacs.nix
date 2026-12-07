@@ -1,18 +1,10 @@
 {
   config,
   inputs,
-  machine,
   pkgs,
   ...
-}: let
-  accountsFile = "${machine.homeDirectory}/.config/gh-allow/accounts.nix";
-in {
+}: {
   imports = [inputs.doom-emacs.homeModule];
-
-  githubAccounts =
-    if builtins.pathExists accountsFile
-    then import accountsFile
-    else null;
 
   programs.doom-emacs = {
     enable = true;

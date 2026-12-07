@@ -2,6 +2,7 @@
   config,
   lib,
   options,
+  pkgs,
   ...
 }:
 # From https://github.com/i077/system
@@ -27,5 +28,10 @@ in {
 
     # user -> users.users.<primary user>
     users.users.${config.user.name} = mkAliasDefinitions options.user;
+
+    user = {
+      home = "/Users/${config.user.name}";
+      shell = pkgs.zsh;
+    };
   };
 }

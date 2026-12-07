@@ -47,10 +47,6 @@
       if user == "" || user == "root"
       then throw "username unknown, build with --impure"
       else user;
-    machine = {
-      inherit username;
-      homeDirectory = "/Users/${username}";
-    };
   in {
     darwinConfigurations.default = darwin.lib.darwinSystem {
       system = "aarch64-darwin";
@@ -58,14 +54,13 @@
         home-manager.darwinModules.home-manager
         {
           home-manager.extraSpecialArgs = {
-            inherit self inputs nixpkgs machine;
+            inherit self inputs nixpkgs;
           };
         }
         ./modules/darwin
-        ./profiles/main.nix
         {user.name = username;}
       ];
-      specialArgs = {inherit self inputs nixpkgs machine;};
+      specialArgs = {inherit self inputs nixpkgs;};
     };
   };
 }
