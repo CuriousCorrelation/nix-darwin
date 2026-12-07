@@ -113,7 +113,15 @@ in {
             ;; in a shared target dir
             (setq-default eglot-workspace-configuration
                           '(:rust-analyzer (:cargo (:targetDir t)
-                                            :check (:command "check")))))
+                                            :check (:command "check")
+                                            :inlayHints (:chainingHints (:enable :json-false)
+                                                         :closingBraceHints (:enable :json-false)))))
+            ;; A multi-line echo area jitters in the terminal
+            (setq eldoc-echo-area-use-multiline-p nil))
+
+          ;; M-x eglot-inlay-hints-mode turns inlay hints on
+          (add-hook 'eglot-managed-mode-hook
+                    (lambda () (eglot-inlay-hints-mode -1)))
         '';
       }
       {
