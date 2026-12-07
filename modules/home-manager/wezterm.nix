@@ -102,8 +102,11 @@ in {
       config.font = wezterm.font("${fontFamily}", { weight = 800 })
       config.font_size = 12
       config.set_environment_variables = { COLORTERM = "truecolor" }
-      local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Light"
-      local dark = appearance:find("Dark", 1, true)
+      -- wezterm.gui is nil before the GUI starts
+      local ok, appearance = wezterm.run_child_process {
+        "/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle",
+      }
+      local dark = ok and appearance:match("^Dark%s*$")
       local background = dark and "${doomOne.background}" or "${doomOneLight.background}"
       config.color_scheme = dark and "doom-one" or "doom-one-light"
       config.window_frame = {
