@@ -108,7 +108,12 @@ in {
                          '(((web-mode :language-id "html")
                             (html-ts-mode :language-id "html")
                             (mhtml-ts-mode :language-id "html"))
-                           . ("vscode-html-language-server" "--stdio"))))
+                           . ("vscode-html-language-server" "--stdio")))
+            ;; rust-analyzer and cargo in a terminal wait for each other's lock
+            ;; in a shared target dir
+            (setq-default eglot-workspace-configuration
+                          '(:rust-analyzer (:cargo (:targetDir t)
+                                            :check (:command "check")))))
         '';
       }
       {
