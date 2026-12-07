@@ -32,7 +32,7 @@ in {
                  (popup +defaults)
 
                  :editor
-                 evil
+                 (evil +everywhere)
 
                  :emacs
                  undo
@@ -44,6 +44,7 @@ in {
                  :tools
                  direnv
                  (lsp +eglot)
+                 magit
                  tree-sitter
 
                  :lang
@@ -88,6 +89,8 @@ in {
           (setq treesit-auto-install-grammar nil)
 
           (add-to-list 'auto-mode-alist '("\\.jsx\\'" . js-mode))
+
+          (setq evil-collection-magit-want-horizontal-movement t)
 
           (after! eglot
             (add-to-list 'eglot-server-programs
