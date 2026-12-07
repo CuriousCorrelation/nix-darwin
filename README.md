@@ -38,20 +38,20 @@ This still supports Homebrew, although it's mainly a fallback, use it only for:
 ## Installation
 
 ```bash
-git clone https://github.com/CuriousCorrelation/nix-darwin ~/.config/nix-darwin
-sh ~/.config/nix-darwin/install.sh
+curl -sSfL https://raw.githubusercontent.com/CuriousCorrelation/nix-darwin/main/install.sh | sh
 ```
 
 The script asks for your Git name and email, and optionally a personal and a
 work GitHub account. It writes them to `~/.config/git/identity` and
 `~/.config/gh-allow/accounts.nix`, outside this repo, installs Lix if Nix is
-missing, and builds.
+missing, checks this repo out in `~/.config` itself, and builds. Files already
+in `~/.config` stay, and the checkout stops if one would be overwritten.
 
 The build reads your username, so it takes `--impure`. After the first build,
 `rebuild` is short for:
 
 ```bash
-sudo darwin-rebuild switch --impure --flake ~/.config/nix-darwin#default
+sudo darwin-rebuild switch --impure --flake ~/.config#default
 ```
 
 > [!NOTE]

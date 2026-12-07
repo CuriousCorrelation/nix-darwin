@@ -3,7 +3,7 @@
 set -eu
 
 repo_url="https://github.com/CuriousCorrelation/nix-darwin"
-repo_dir="${NIX_DARWIN_DIR:-$HOME/.config/nix-darwin}"
+repo_dir="${NIX_DARWIN_DIR:-$HOME/.config}"
 identity="$HOME/.config/git/identity"
 accounts="$HOME/.config/gh-allow/accounts.nix"
 
@@ -114,7 +114,13 @@ install_lix() {
 
 clone_repo() {
   [ -d "$repo_dir/.git" ] && return 0
-  git clone "$repo_url" "$repo_dir"
+  # git clone fails on a non-empty ~/.config, checkout stops before
+  # overwriting a file
+  mkdir -p "$repo_dir"
+  git -C "$repo_dir" init -q
+  git -C "$repo_dir" remote add origin "$repo_url"
+  git -C "$repo_dir" fetch -q origin main
+  git -C "$repo_dir" checkout -q -b main --track origin/main
 }
 
 build() {
