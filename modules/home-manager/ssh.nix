@@ -14,7 +14,8 @@ in {
   programs.ssh = lib.mkIf (cfg != null) {
     enable = true;
     enableDefaultConfig = false;
-    includes = ["config.d/*"];
+    # Colima writes its VMs here; a missing file is skipped.
+    includes = ["config.d/*" "~/.colima/ssh_config"];
     settings =
       {
         "github.com" = github main.key // {HostName = "github.com";};
