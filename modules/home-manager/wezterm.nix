@@ -7,74 +7,77 @@
     new_tab = {bg_color = inactiveBackground; fg_color = inactiveForeground;};
     new_tab_hover = {bg_color = hoverBackground; fg_color = foreground;};
   };
-  adventure = rec {
+  # Doom Themes' truecolor faces, at the version Doom's `:ui doom` module uses
+  doomOne = rec {
     ansi = [
-      "#040404"
-      "#d84a33"
-      "#5da602"
-      "#eebb6e"
-      "#417ab3"
-      "#e5c499"
-      "#bdcfe5"
-      "#dbded8"
+      "#282c34"
+      "#ff6c6b"
+      "#98be65"
+      "#ecbe7b"
+      "#51afef"
+      "#c678dd"
+      "#46d9ff"
+      "#bbc2cf"
     ];
     brights = [
-      "#685656"
-      "#d76b42"
-      "#99b52c"
-      "#ffb670"
-      "#97d7ef"
-      "#aa7900"
-      "#bdcfe5"
-      "#e4d5c7"
+      "#73797e"
+      "#ff8281"
+      "#a7c77c"
+      "#eec78e"
+      "#6bbbf1"
+      "#ce8ce2"
+      "#61deff"
+      "#dfdfdf"
     ];
-    background = "#2b2b2b";
-    foreground = "#feffff";
-    selection_bg = "#417ab3";
-    selection_fg = foreground;
-    cursor_bg = foreground;
+    background = "#282c34";
+    foreground = "#bbc2cf";
+    selection_bg = "#42444a";
+    cursor_bg = "#51afef";
+    selection_fg = "none";
     cursor_fg = background;
-    cursor_border = foreground;
+    cursor_border = cursor_bg;
     tab_bar = tabBar {
-      inherit background foreground;
-      inactiveBackground = builtins.elemAt ansi 0;
-      inactiveForeground = builtins.elemAt ansi 7;
-      hoverBackground = builtins.elemAt brights 0;
+      background = "#1d2026";
+      inherit foreground;
+      inactiveBackground = "#21242b";
+      inactiveForeground = "#5b6268";
+      hoverBackground = selection_bg;
     };
   };
-  adventure_light = rec {
+  doomOneLight = rec {
     ansi = [
-      "#685656"
-      "#d84a33"
-      "#5da602"
-      "#eebb6e"
-      "#417ab3"
-      "#e5c499"
-      "#bdcfe5"
-      "#2b2b2b"
+      "#fafafa"
+      "#e45649"
+      "#50a14f"
+      "#986801"
+      "#4078f2"
+      "#a626a4"
+      "#0184bc"
+      "#383a42"
     ];
     brights = [
-      "#685656"
-      "#d76b42"
-      "#99b52c"
-      "#ffb670"
-      "#97d7ef"
-      "#aa7900"
-      "#bdcfe5"
-      "#2b2b2b"
+      "#9ca0a4"
+      "#e86f64"
+      "#6aaf69"
+      "#a77e27"
+      "#5c8cf3"
+      "#b346b1"
+      "#2796c6"
+      "#1b2229"
     ];
-    background = "#feffff";
-    foreground = "#2b2b2b";
-    selection_bg = "#417ab3";
-    selection_fg = background;
-    cursor_bg = foreground;
+    background = "#fafafa";
+    foreground = "#383a42";
+    selection_bg = "#d8d8d8";
+    cursor_bg = "#4078f2";
+    selection_fg = "none";
     cursor_fg = background;
-    cursor_border = foreground;
+    cursor_border = cursor_bg;
     tab_bar = tabBar {
-      inherit background foreground;
-      inactiveBackground = "#e4d5c7";
-      inactiveForeground = builtins.elemAt ansi 0;
-      hoverBackground = "#dbded8";
+      background = "#e7e7e7";
+      inherit foreground;
+      inactiveBackground = "#e1e1e1";
+      inactiveForeground = "#a190a7";
+      hoverBackground = selection_bg;
     };
   };
   fontFamily = "Iosevka Nerd Font Mono";
@@ -83,8 +86,8 @@ in {
     package = inputs.app-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.wezterm;
     enable = true;
     colorSchemes = {
-      adventure = adventure;
-      adventure_light = adventure_light;
+      doom-one = doomOne;
+      doom-one-light = doomOneLight;
     };
     extraConfig = ''
       local config = {}
@@ -101,8 +104,8 @@ in {
       config.set_environment_variables = { COLORTERM = "truecolor" }
       local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Light"
       local dark = appearance:find("Dark", 1, true)
-      local background = dark and "${adventure.background}" or "${adventure_light.background}"
-      config.color_scheme = dark and "adventure" or "adventure_light"
+      local background = dark and "${doomOne.background}" or "${doomOneLight.background}"
+      config.color_scheme = dark and "doom-one" or "doom-one-light"
       config.window_frame = {
         font_size = 12,
         active_titlebar_bg = background,
