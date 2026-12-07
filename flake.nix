@@ -67,24 +67,5 @@
       ];
       specialArgs = {inherit self inputs nixpkgs machine;};
     };
-
-    homeConfigurations.default = home-manager.lib.homeManagerConfiguration {
-      pkgs = import nixpkgs {
-        system = "aarch64-darwin";
-      };
-      modules = [
-        ./modules/home-manager
-        {
-          home = {
-            inherit (machine) username homeDirectory;
-            sessionVariables = {
-              NIX_PATH = "nixpkgs=${nixpkgs}";
-            };
-          };
-        }
-        ./profiles/home-manager/main.nix
-      ];
-      extraSpecialArgs = {inherit self inputs nixpkgs machine;};
-    };
   };
 }
