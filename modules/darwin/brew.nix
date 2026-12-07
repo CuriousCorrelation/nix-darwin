@@ -13,10 +13,6 @@ in {
       brewfile = true;
     };
 
-    taps = [
-      "beeftornado/rmtree"
-    ];
-
     casks = [
       "domzilla-caffeine"
       "mac-mouse-fix"
