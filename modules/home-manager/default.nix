@@ -39,7 +39,7 @@ in {
       direnv
       nerd-fonts.iosevka
       nerd-fonts.fira-code
-      (aspellWithDicts (dicts: with dicts; [en en-computers en-science]))
+      (aspellWithDicts (dicts: with dicts; [en]))
       ffmpeg
       mpv
       fastfetch
