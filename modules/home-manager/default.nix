@@ -37,6 +37,9 @@ in {
     packages = with pkgs; [
       devenv
       direnv
+      colima
+      docker-client
+      docker-compose
       nerd-fonts.iosevka
       nerd-fonts.fira-code
       (aspellWithDicts (dicts: with dicts; [en]))
