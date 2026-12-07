@@ -46,7 +46,7 @@ in {
       ffmpeg
       mpv
       fastfetch
-      nix
+      lixPackageSets.stable.lix
       rsync
       shellcheck
       tree
