@@ -68,37 +68,41 @@ This configuration uses several flake inputs:
 
 ## Configuration Structure
 
-### Core Configuration
-* [flake.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/flake.nix) - Flake configuration and inputs
+`modules/darwin/` holds the nix-darwin modules and `modules/home-manager/` the Home Manager ones, one file per program or system area. Each folder's `default.nix` lists its imports and nothing else, so a new program is a new file and a line there.
 
-### Darwin-specific Configurations
-* [default.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/default.nix) - macOS apps installed with Nix
+* [flake.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/flake.nix) - Flake inputs and the `default` configuration
+
+### Darwin
+* [apps.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/apps.nix) - macOS apps installed with Nix
 * [aqua.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/aqua.nix) - Window manager settings (yabai + skhd)
 * [brew.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/brew.nix) - Homebrew configuration
 * [core.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/core.nix) - Core system settings
+* [home-manager.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/home-manager.nix) - Home Manager setup
+* [nix.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/nix.nix) - Nix and nixpkgs settings
+* [packages.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/packages.nix) - System packages
 * [preferences.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/preferences.nix) - macOS system preferences
+* [shell.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/shell.nix) - Login shells
+* [user.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/user.nix) - Primary user
 
-### Home Manager Configurations
-* [default.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/default.nix) - User packages
+### Home Manager
 * [alacritty.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/alacritty.nix) - Terminal emulator config
 * [bat.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/bat.nix) - bat (cat alternative) config
+* [emacs.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/emacs.nix) - Doom Emacs config
 * [fzf.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/fzf.nix) - Fuzzy finder config
-* [git.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/git.nix) - Git configuration
+* [git.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/git.nix) - Git configuration and GitHub accounts
+* [home.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/home.nix) - Session variables and paths
+* [packages.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/packages.nix) - User packages
 * [ssh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/ssh.nix) - SSH configuration
-* [zsh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/zsh.nix) - Shell configuration
 * [wezterm.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/wezterm.nix) - WezTerm config
-
-### Profiles
-* [profiles/main.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/profiles/main.nix) - Main system profile
-* [profiles/home-manager/main.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/profiles/home-manager/main.nix) - Main user profile, Doom Emacs config
+* [zsh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/zsh.nix) - Shell configuration
 
 ## Usage
 
 ### Adding New Packages
 
-Firefox, Chrome, Slack, ChatGPT and Claude are in `modules/darwin/default.nix`, Homebrew casks
+Firefox, Chrome, Slack, ChatGPT and Claude are in `modules/darwin/apps.nix`, Homebrew casks
 in `modules/darwin/brew.nix` and user packages in
-`modules/home-manager/default.nix`. `rebuild` applies a change.
+`modules/home-manager/packages.nix`. `rebuild` applies a change.
 
 ### Updating System
 To update all packages and apply changes:
