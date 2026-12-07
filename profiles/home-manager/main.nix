@@ -92,6 +92,17 @@ in {
 
           (setq evil-collection-magit-want-horizontal-movement t)
 
+          (after! vertico
+            (map! :map vertico-map
+                  "C-h" (cmds! (eq 'file (vertico--metadata-get 'category))
+                               #'vertico-directory-up
+                               #'backward-char)
+                  "C-j" #'vertico-next
+                  "C-k" #'vertico-previous
+                  "C-l" (cmds! (eq 'file (vertico--metadata-get 'category))
+                               #'+vertico/enter-or-preview
+                               #'forward-char)))
+
           (after! eglot
             (add-to-list 'eglot-server-programs
                          '(((web-mode :language-id "html")
