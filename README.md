@@ -44,7 +44,7 @@ curl -sSfL https://raw.githubusercontent.com/CuriousCorrelation/nix-darwin/main/
 The script asks for your Git name and email, and optionally a personal and a
 work GitHub account. It writes them to `~/.config/git/identity` and
 `~/.config/gh-allow/accounts.nix`, outside this repo, installs Lix if Nix is
-missing, checks this repo out in `~/.config` itself, and builds. Files already
+missing, checks this repo out in `~/.config`, and builds. Files already
 in `~/.config` stay, and the checkout stops if one would be overwritten.
 
 The build reads your username, so it takes `--impure`. After the first build,
@@ -60,7 +60,7 @@ sudo darwin-rebuild switch --impure --flake ~/.config#default
 ## Flake Structure
 This configuration uses several flake inputs:
 - `nixpkgs`: The main Nix packages repository
-- `app-nixpkgs`: The newer Nixpkgs pin for Firefox, Chrome, Slack, and WezTerm
+- `app-nixpkgs`: The newer Nixpkgs pin for Firefox, Chrome, Slack, ChatGPT, Claude and WezTerm
 - `nix-darwin`: For macOS system configuration
 - `home-manager`: For user environment management
 - `stable`: Stable NixOS channel for certain packages
@@ -72,29 +72,31 @@ This configuration uses several flake inputs:
 * [flake.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/flake.nix) - Flake configuration and inputs
 
 ### Darwin-specific Configurations
-* [apps.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/apps.nix) - macOS applications (via Homebrew)
+* [default.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/default.nix) - macOS apps installed with Nix
 * [aqua.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/aqua.nix) - Window manager settings (yabai + skhd)
 * [brew.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/brew.nix) - Homebrew configuration
 * [core.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/core.nix) - Core system settings
 * [preferences.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/preferences.nix) - macOS system preferences
 
 ### Home Manager Configurations
+* [default.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/default.nix) - User packages
 * [alacritty.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/alacritty.nix) - Terminal emulator config
 * [bat.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/bat.nix) - bat (cat alternative) config
 * [fzf.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/fzf.nix) - Fuzzy finder config
 * [git.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/git.nix) - Git configuration
 * [ssh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/ssh.nix) - SSH configuration
 * [zsh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/zsh.nix) - Shell configuration
+* [wezterm.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/wezterm.nix) - WezTerm config
 
 ### Profiles
 * [profiles/main.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/profiles/main.nix) - Main system profile
-* [profiles/home-manager/main.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/profiles/home-manager/main.nix) - Main user profile
+* [profiles/home-manager/main.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/profiles/home-manager/main.nix) - Main user profile, Doom Emacs config
 
 ## Usage
 
 ### Adding New Packages
 
-Firefox, Chrome and Slack are in `modules/darwin/default.nix`, Homebrew casks
+Firefox, Chrome, Slack, ChatGPT and Claude are in `modules/darwin/default.nix`, Homebrew casks
 in `modules/darwin/brew.nix` and user packages in
 `modules/home-manager/default.nix`. `rebuild` applies a change.
 
@@ -106,7 +108,7 @@ sudo darwin-rebuild switch --impure --flake .#default
 ```
 
 > [!TIP]
-> You can update specific inputs using `nix flake lock --update-input home-manager` for example.
+> You can update specific inputs using `nix flake update home-manager` for example.
 
 ### Troubleshooting
 If you encounter issues:
