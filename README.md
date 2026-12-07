@@ -1,4 +1,4 @@
-# Personal Nix Darwin Configuration
+# Nix Darwin Configuration
 
 ![Firefox-Neofetch-Alacritty](screenshots/firefox-neofetch-alacritty.png)
 
@@ -37,15 +37,21 @@ This still supports Homebrew, although it's mainly a fallback, use it only for:
 
 ## Installation
 
+With `NIX_DARWIN_REPO` exported as this repo's URL:
+
 ```bash
-curl -sSfL https://raw.githubusercontent.com/CuriousCorrelation/nix-darwin/main/install.sh | sh
+curl -sSfL "$NIX_DARWIN_REPO/raw/main/install.sh" | sh
 ```
 
-The script asks for your Git name and email, and optionally a personal and a
-work GitHub account. It writes them to `~/.config/git/identity` and
-`~/.config/gh-allow/accounts.nix`, outside this repo, installs Lix if Nix is
-missing, checks this repo out in `~/.config`, and builds. Files already
-in `~/.config` stay, and the checkout stops if one would be overwritten.
+The script asks for the GitHub accounts on this machine, each under a short
+label: one main account, which gets `github.com` and the default Git
+identity, and any others, each with its own SSH host alias, organisations,
+folders and identity. `gh-<label>` runs `gh` as that account, only in its
+folders. Nothing about the accounts is in this repo: they go to
+`~/.config/gh-allow/accounts.nix` and `~/.config/git/identity*`, both
+ignored. It then installs Lix if Nix is missing, checks this repo out in
+`~/.config`, and builds. Files already in `~/.config` stay, and the checkout
+stops if one would be overwritten.
 
 The build reads your username, so it takes `--impure`. After the first build,
 `rebuild` is short for:
@@ -70,31 +76,31 @@ This configuration uses several flake inputs:
 
 `modules/darwin/` holds the nix-darwin modules and `modules/home-manager/` the Home Manager ones, one file per program or system area. Each folder's `default.nix` lists its imports and nothing else, so a new program is a new file and a line there.
 
-* [flake.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/flake.nix) - Flake inputs and the `default` configuration
+* [flake.nix](flake.nix) - Flake inputs and the `default` configuration
 
 ### Darwin
-* [apps.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/apps.nix) - macOS apps installed with Nix
-* [aqua.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/aqua.nix) - Window manager settings (yabai + skhd)
-* [brew.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/brew.nix) - Homebrew configuration
-* [core.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/core.nix) - Core system settings
-* [home-manager.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/home-manager.nix) - Home Manager setup
-* [nix.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/nix.nix) - Nix and nixpkgs settings
-* [packages.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/packages.nix) - System packages
-* [preferences.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/preferences.nix) - macOS system preferences
-* [shell.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/shell.nix) - Login shells
-* [user.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/darwin/user.nix) - Primary user
+* [apps.nix](modules/darwin/apps.nix) - macOS apps installed with Nix
+* [aqua.nix](modules/darwin/aqua.nix) - Window manager settings (yabai + skhd)
+* [brew.nix](modules/darwin/brew.nix) - Homebrew configuration
+* [core.nix](modules/darwin/core.nix) - Core system settings
+* [home-manager.nix](modules/darwin/home-manager.nix) - Home Manager setup
+* [nix.nix](modules/darwin/nix.nix) - Nix and nixpkgs settings
+* [packages.nix](modules/darwin/packages.nix) - System packages
+* [preferences.nix](modules/darwin/preferences.nix) - macOS system preferences
+* [shell.nix](modules/darwin/shell.nix) - Login shells
+* [user.nix](modules/darwin/user.nix) - Primary user
 
 ### Home Manager
-* [alacritty.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/alacritty.nix) - Terminal emulator config
-* [bat.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/bat.nix) - bat (cat alternative) config
-* [emacs.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/emacs.nix) - Doom Emacs config
-* [fzf.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/fzf.nix) - Fuzzy finder config
-* [git.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/git.nix) - Git configuration and GitHub accounts
-* [home.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/home.nix) - Session variables and paths
-* [packages.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/packages.nix) - User packages
-* [ssh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/ssh.nix) - SSH configuration
-* [wezterm.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/wezterm.nix) - WezTerm config
-* [zsh.nix](https://github.com/CuriousCorrelation/nix-darwin/blob/main/modules/home-manager/zsh.nix) - Shell configuration
+* [alacritty.nix](modules/home-manager/alacritty.nix) - Terminal emulator config
+* [bat.nix](modules/home-manager/bat.nix) - bat (cat alternative) config
+* [emacs.nix](modules/home-manager/emacs.nix) - Doom Emacs config
+* [fzf.nix](modules/home-manager/fzf.nix) - Fuzzy finder config
+* [git.nix](modules/home-manager/git.nix) - Git configuration and GitHub accounts
+* [home.nix](modules/home-manager/home.nix) - Session variables and paths
+* [packages.nix](modules/home-manager/packages.nix) - User packages
+* [ssh.nix](modules/home-manager/ssh.nix) - SSH configuration
+* [wezterm.nix](modules/home-manager/wezterm.nix) - WezTerm config
+* [zsh.nix](modules/home-manager/zsh.nix) - Shell configuration
 
 ## Usage
 
