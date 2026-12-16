@@ -40,7 +40,7 @@ in {
           x = 10;
           y = 10;
         };
-        option_as_alt = "Both";
+        option_as_alt = "OnlyLeft";
         dynamic_title = true;
       };
       scrolling = {

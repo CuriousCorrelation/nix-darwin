@@ -1,6 +1,7 @@
 # On the British layout Shift+3 types £ and Option+3 types #, so the rule
 # swaps Shift+3 for Option+3 under that layout only. Karabiner refuses a
 # read-only file, so each switch copies it in writable, not as a link.
+# Right Option, as terminals read left Option as Meta and Emacs then gets M-3.
 {
   config,
   lib,
@@ -29,7 +30,7 @@
                 to = [
                   {
                     key_code = "3";
-                    modifiers = ["left_option"];
+                    modifiers = ["right_option"];
                   }
                 ];
                 conditions = [
