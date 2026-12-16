@@ -97,6 +97,7 @@ This configuration uses several flake inputs:
 * [fzf.nix](modules/home-manager/fzf.nix) - Fuzzy finder config
 * [git.nix](modules/home-manager/git.nix) - Git configuration and GitHub accounts
 * [home.nix](modules/home-manager/home.nix) - Session variables and paths
+* [karabiner.nix](modules/home-manager/karabiner.nix) - Shift+3 types # on the British layout
 * [packages.nix](modules/home-manager/packages.nix) - User packages
 * [ssh.nix](modules/home-manager/ssh.nix) - SSH configuration
 * [wezterm.nix](modules/home-manager/wezterm.nix) - WezTerm config

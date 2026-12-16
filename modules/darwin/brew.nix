@@ -15,6 +15,7 @@ in {
 
     casks = [
       "domzilla-caffeine"
+      "karabiner-elements"
       "mac-mouse-fix"
       "obsidian"
       "ollama-app"

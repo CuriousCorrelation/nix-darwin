@@ -6,6 +6,7 @@
     ./fzf.nix
     ./git.nix
     ./home.nix
+    ./karabiner.nix
     ./packages.nix
     ./ssh.nix
     ./wezterm.nix
